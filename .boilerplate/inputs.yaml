@@ -1,1 +1,17 @@
-## Module configuration
+## Copy the applicable settings and provide a staged artifact for publication.
+#
+# release_name: example-release
+#
+# settings:
+#   region: nyc # (Required) App Platform region, not a Spaces/DOKS datacenter slug.
+#   project_id: null # (Optional) Existing DigitalOcean project UUID. Default: account default project.
+#   component_type: service # (Optional) service or worker. Default: service.
+#   instance_size_slug: apps-s-1vcpu-1gb # (Required) Available App Platform instance plan.
+#   instance_count: 1 # (Optional) Positive fixed scale. Default: 1.
+#   http_port: 8080 # (Optional) Service listener only. Default: 8080.
+#   health_check_path: /healthz # (Optional) HTTP check for a service. Default: omitted (platform default).
+#   run_command: null # (Optional) Component command override. Default: image entry point.
+#   environment: {} # (Optional) Nonsecret runtime values only. Default: {}.
+#
+# artifact:
+#   image: registry.digitalocean.com/example/app@sha256:<64-hex-digest>
