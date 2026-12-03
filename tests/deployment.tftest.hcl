@@ -85,3 +85,78 @@ run "reject_functions" {
   }
   expect_failures = [var.settings]
 }
+
+run "app_platform_named_project" {
+  command = plan
+
+  variables {
+    release_name = "test-app"
+    settings = {
+      region             = "nyc"
+      project_name       = "My apps"
+      instance_size_slug = "apps-s-1vcpu-1gb"
+      health_check_path  = "/healthz"
+      http_port          = 3000
+      environment        = { LOG_LEVEL = "info" }
+    }
+    artifact = {
+      image = "registry.digitalocean.com/test-registry/test-app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  }
+
+  override_data {
+    target = data.digitalocean_project.selected
+    values = { id = "00000000-0000-0000-0000-000000000003" }
+  }
+
+  assert {
+    condition     = data.digitalocean_project.selected[0].name == "My apps" && digitalocean_app.this.project_id == "00000000-0000-0000-0000-000000000003"
+    error_message = "Resolve the configured exact project name and use the existing project ID."
+  }
+}
+
+run "app_platform_project_id_avoids_lookup" {
+  command = plan
+
+  variables {
+    release_name = "test-app"
+    settings = {
+      region             = "nyc"
+      project_id         = "00000000-0000-0000-0000-000000000003"
+      instance_size_slug = "apps-s-1vcpu-1gb"
+      health_check_path  = "/healthz"
+      http_port          = 3000
+      environment        = { LOG_LEVEL = "info" }
+    }
+    artifact = {
+      image = "registry.digitalocean.com/test-registry/test-app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  }
+
+  assert {
+    condition     = length(data.digitalocean_project.selected) == 0 && digitalocean_app.this.project_id == "00000000-0000-0000-0000-000000000003"
+    error_message = "Use the explicit project UUID without lookup."
+  }
+}
+
+run "app_platform_rejects_name_and_id" {
+  command = plan
+
+  variables {
+    release_name = "test-app"
+    settings = {
+      region             = "nyc"
+      project_name       = "My apps"
+      project_id         = "00000000-0000-0000-0000-000000000003"
+      instance_size_slug = "apps-s-1vcpu-1gb"
+      health_check_path  = "/healthz"
+      http_port          = 3000
+      environment        = { LOG_LEVEL = "info" }
+    }
+    artifact = {
+      image = "registry.digitalocean.com/test-registry/test-app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  }
+
+  expect_failures = [var.settings]
+}

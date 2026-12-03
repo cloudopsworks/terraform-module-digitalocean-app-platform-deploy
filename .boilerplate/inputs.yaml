@@ -4,7 +4,8 @@
 #
 # settings:
 #   region: nyc # (Required) App Platform region, not a Spaces/DOKS datacenter slug.
-#   project_id: null # (Optional) Existing DigitalOcean project UUID. Default: account default project.
+#   project_name: null # (Optional) Unique existing project name. Omit both project fields to use the default project.
+#   project_id: null # (Optional) Existing project UUID, instead of project_name.
 #   component_type: service # (Optional) service or worker. Default: service.
 #   instance_size_slug: apps-s-1vcpu-1gb # (Required) Available App Platform instance plan.
 #   instance_count: 1 # (Optional) Positive fixed scale. Default: 1.
