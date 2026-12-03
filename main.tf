@@ -7,6 +7,11 @@
 #     Distributed Under Apache v2.0 License
 #
 
+data "digitalocean_project" "selected" {
+  count = var.settings.project_name == null ? 0 : 1
+  name  = var.settings.project_name
+}
+
 locals {
   image_parts = try(regex("^(?P<host>registry[.]digitalocean[.]com|ghcr[.]io|docker[.]io)/(?P<owner>[a-z0-9][a-z0-9._-]*)/(?P<repository>[a-z0-9][a-z0-9._-]*)@(?P<digest>sha256:[a-f0-9]{64})$", var.artifact.image), null)
   registry_type = {
@@ -23,7 +28,7 @@ locals {
 }
 
 resource "digitalocean_app" "this" {
-  project_id = var.settings.project_id
+  project_id = var.settings.project_name == null ? var.settings.project_id : data.digitalocean_project.selected[0].id
 
   spec {
     name   = var.release_name

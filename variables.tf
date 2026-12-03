@@ -33,7 +33,8 @@ variable "artifact" {
 
 # settings:
 #   region: nyc # (Required) App Platform region, not a Spaces/DOKS datacenter slug.
-#   project_id: null # (Optional) Existing DigitalOcean project UUID. Default: account default project.
+#   project_name: "my-apps" # (Optional) Unique existing project name. Omit both project fields to use the default project.
+#   project_id: null # (Optional) Existing project UUID, instead of project_name.
 #   component_type: service # (Optional) service or worker. Default: service.
 #   instance_size_slug: apps-s-1vcpu-1gb # (Required) Available App Platform instance plan.
 #   instance_count: 1 # (Optional) Positive fixed scale. Default: 1.
@@ -45,6 +46,7 @@ variable "settings" {
   description = "(Required) Desired App Platform service or worker configuration."
   type = object({
     region             = string
+    project_name       = optional(string)
     project_id         = optional(string)
     component_type     = optional(string, "service")
     instance_size_slug = string
@@ -69,5 +71,10 @@ variable "settings" {
       (var.settings.health_check_path == null ? true : var.settings.component_type == "service" && startswith(var.settings.health_check_path, "/"))
     )
     error_message = "Set a region, instance plan and positive integer count; use a valid HTTP port and only use a health check path starting with / on a service."
+  }
+
+  validation {
+    condition     = (var.settings.project_name == null) || (var.settings.project_id == null)
+    error_message = "Set at most one of settings.project_name and settings.project_id."
   }
 }
